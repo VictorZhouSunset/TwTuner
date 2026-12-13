@@ -1,0 +1,8 @@
+add_executable(twtuner_runner main.cpp)
+target_link_libraries(twtuner_runner PRIVATE TwTuner::dsp)
+target_include_directories(twtuner_runner PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+if(MSVC)
+    target_compile_options(twtuner_runner PRIVATE /W4)
+else()
+    target_compile_options(twtuner_runner PRIVATE -Wall -Wextra -Wpedantic)
+endif()

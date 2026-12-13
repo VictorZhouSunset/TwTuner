@@ -1,0 +1,41 @@
+name: Framework checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  framework:
+    name: Framework (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install build tooling
+        run: python -m pip install -r requirements-dev.txt
+      - name: Check environment
+        run: python tools/dev.py doctor
+      - name: Build, test and validate harness evidence
+        run: python tools/dev.py check
+      - name: Check independent DSP build
+        run: |
+          cmake -S . -B build/dsp-only -DTWTUNER_BUILD_BENCHMARK=OFF -DBUILD_TESTING=ON
+          cmake --build build/dsp-only --config Debug
+          ctest --test-dir build/dsp-only -C Debug --output-on-failure
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: harness-evidence-${{ matrix.os }}
+          path: artifacts/runs/
+          if-no-files-found: warn

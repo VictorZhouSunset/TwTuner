@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "twtuner-benchmark"
+version = "0.1.0"
+description = "Reproducible orchestration for the TwTuner benchmark scaffold"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+twtuner = "twtuner_benchmark.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["benchmark/python"]

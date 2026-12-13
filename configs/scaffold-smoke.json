@@ -1,0 +1,9 @@
+{
+  "schema_version": "scaffold-v1",
+  "algorithm_id": "null-fixture",
+  "dataset_id": "scaffold-silence-v1",
+  "sample_rate": 48000,
+  "sample_count": 1000,
+  "block_size": 128,
+  "seed": 0
+}

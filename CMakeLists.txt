@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.25)
+project(TwTuner VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_EXTENSIONS OFF)
+option(TWTUNER_BUILD_BENCHMARK "Build the native benchmark scaffold" ON)
+include(CTest)
+configure_file(cmake/build-info.json.in build-info.json @ONLY)
+
+add_subdirectory(dsp)
+if(TWTUNER_BUILD_BENCHMARK)
+    add_subdirectory(benchmark/runner)
+endif()
+if(BUILD_TESTING)
+    add_subdirectory(tests/cpp)
+endif()

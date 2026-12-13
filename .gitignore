@@ -1,0 +1,20 @@
+AGENTS.md
+tmp/
+
+# Local tools, builds and generated evidence
+.venv/
+.tools/
+build/
+artifacts/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+CMakeUserPresets.json
+.DS_Store
+.env
+.env.*
+
+# Bulk audio stays outside source control; small fixtures need explicit review.
+datasets/raw/
+datasets/cache/

@@ -1,0 +1,8 @@
+add_executable(twtuner_dsp_contract_test estimator_contract.cpp)
+target_link_libraries(twtuner_dsp_contract_test PRIVATE TwTuner::dsp)
+add_test(NAME dsp.contract COMMAND twtuner_dsp_contract_test)
+if(TWTUNER_BUILD_BENCHMARK)
+    add_test(NAME runner.version COMMAND twtuner_runner --version)
+    add_test(NAME runner.reject_zero_block COMMAND twtuner_runner --smoke --block-size 0)
+    set_tests_properties(runner.reject_zero_block PROPERTIES WILL_FAIL TRUE)
+endif()
