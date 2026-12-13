@@ -27,8 +27,10 @@ python3 tools/dev.py check
 网络设置必须允许所需的软件包源。该脚本不配置账号、不创建服务、不安装 iOS 工具。
 这提供可复现的入口，不表示已经部署或验证了某个用户云端 session。
 
-Windows 使用 Python 和 Visual Studio 的 C++ 工作负载；CMake 默认生成器可发现
-已安装的 Visual Studio。已有 LLVM-MinGW + Ninja 的环境也可在当前终端设置
+Windows 使用 Python 和 Visual Studio 的 C++ 工作负载，在 C++ 开发者终端中运行，
+确保 `cl`、SDK、头文件和链接库已初始化，并设置当前终端的
+`CMAKE_GENERATOR=Ninja`。Windows 的固定构建依赖包含 Ninja。
+已有 LLVM-MinGW + Ninja 的环境也可在当前终端设置
 `CMAKE_GENERATOR=Ninja`、`CXX=clang++` 后执行相同入口，不需改全局配置。
 
 ```sh
@@ -85,6 +87,7 @@ manifest 记录 commit/dirty 状态、配置与二进制 SHA-256、编译器/平
 ## CI 与账号
 
 CI 在 Linux、Windows、macOS 执行相同的 `check`，保存生成的证据。
+Windows CI 显式初始化 MSVC，并通过 Ninja 构建，避免依赖未初始化的 NMake 环境。
 CI 通过不代表 iOS 构建、真机测试或硬件性能验收通过。
 CI 使用当前仓库的只读 job token，不复用本机个人凭据。
 

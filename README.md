@@ -18,7 +18,8 @@ python tools/dev.py doctor
 python tools/dev.py check
 ```
 
-Windows 可使用已安装的 Visual Studio C++ 工具链；Linux/macOS 使用系统的 GCC/Clang。
+Windows 使用 Visual Studio C++ 开发者终端，并在当前终端设置 `CMAKE_GENERATOR=Ninja`；
+Linux/macOS 使用系统的 GCC/Clang。
 可通过 `CMAKE_GENERATOR` 和 `CXX` 选择其他已安装的构建工具链。
 环境初始化与故障排查见[开发指南](docs/development.md)。
 

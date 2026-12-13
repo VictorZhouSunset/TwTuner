@@ -66,7 +66,7 @@ try {
         if ($credentialFields['protocol'] -ne 'https' -or $credentialFields['host'] -ne 'github.com') {
             throw 'This credential helper serves only https://github.com.'
         }
-        if ($credentialFields.ContainsKey('username') -and
+        if ($credentialOperation -eq 'get' -and $credentialFields.ContainsKey('username') -and
             $credentialFields['username'] -cne $expectedLogin) {
             throw 'Git requested a different GitHub account.'
         }
