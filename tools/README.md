@@ -24,9 +24,35 @@ Manual use of that page requires explicit user authorization under this
 project's policy; the wrapper does not open it. Confirm the account is
 VictorZhouSunset before granting access. The wrapper verifies the resulting
 account and refuses all normal operations if it differs.
-Login also requests the `workflow` scope so the project can push its versioned
-GitHub Actions configuration. An older login without that scope must be renewed
-through this same entry point before pushing workflow files.
+
+## Permission bundle
+
+Login requests and verifies this bundle for development, automation and releases:
+
+| Scope | Purpose |
+| --- | --- |
+| `repo` | Code, PRs, issues, releases, commit statuses, deployment status and repository administration/hooks |
+| `read:org` | Organization and team membership lookup; retained from native gh defaults |
+| `gist` | Retained from native gh defaults |
+| `workflow` | Add or update versioned GitHub Actions workflows |
+| `project` | Read and update user/organization Projects v2 boards |
+| `read:packages`, `write:packages` | Package metadata, download and publishing capabilities |
+| `notifications` | Read/manage notifications and repository subscriptions |
+
+The wrapper checks the actual granted scope header before replacing the encrypted
+credential; an incomplete grant leaves the previous credential in place.
+An older login missing this bundle must be renewed through the project entry point.
+Scope possession does not bypass service-specific token requirements or resource
+roles. These are account-level OAuth scopes: project-local routing does not restrict
+the credential's server-side access to this one repository.
+
+Organization administration, account SSH/GPG key administration, repository/package
+deletion, Codespaces and enterprise/billing administration are not requested.
+`repo` already covers repository hooks and security-event access; redundant narrower
+scopes are unnecessary. CI uses its separate repository job token; its workflow
+permissions must be specified when adding a publishing or write operation.
+
+## Credential isolation
 
 Authentication lives under the repository's Git common directory in
 `twtuner-github`. The token is protected with Windows DPAPI for this Windows

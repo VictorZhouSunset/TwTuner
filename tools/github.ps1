@@ -18,6 +18,8 @@ try {
     $commonDirectory = & git rev-parse --path-format=absolute --git-common-dir
     if ($LASTEXITCODE -ne 0) { throw 'Cannot locate the repository Git directory.' }
     $expectedLogin = 'VictorZhouSunset'
+    $requiredScopes = @('repo', 'read:org', 'gist', 'workflow', 'project',
+        'read:packages', 'write:packages', 'notifications')
     $configuredLogin = & git config --local --get twtuner.githubLogin
     if ($LASTEXITCODE -ne 0 -or $configuredLogin -cne $expectedLogin) {
         throw 'Project GitHub identity is missing or differs from VictorZhouSunset.'
@@ -94,7 +96,7 @@ try {
             # Do not update gh's shared Windows credential-store entries. Native gh
             # temporarily writes only this checkout's hosts.yml, then we protect
             # the token with Windows DPAPI and remove the temporary plaintext.
-            & $ghExecutable auth login --hostname github.com --git-protocol https --web --skip-ssh-key --insecure-storage --scopes workflow
+            & $ghExecutable auth login --hostname github.com --git-protocol https --web --skip-ssh-key --insecure-storage --scopes ($requiredScopes -join ',')
             if ($LASTEXITCODE -ne 0) { throw 'Project login has not completed. No global-account fallback was attempted.' }
             if (-not (Test-Path -LiteralPath $loginHostsFile)) {
                 throw 'The project-local login configuration was not created.'
@@ -108,9 +110,23 @@ try {
             if ($LASTEXITCODE -ne 0 -or $loginAccount -cne $expectedLogin) {
                 throw 'Login was not verified as VictorZhouSunset; the new credential was not saved.'
             }
+            $scopeResponse = & $ghExecutable api --include --hostname github.com user --jq .login 2>$null
+            if ($LASTEXITCODE -ne 0) { throw 'Could not verify granted OAuth scopes; the new credential was not saved.' }
+            $scopeHeader = @($scopeResponse | Where-Object { $_ -match '^X-OAuth-Scopes:' })
+            if ($scopeHeader.Count -ne 1) { throw 'GitHub omitted the OAuth scope header; the new credential was not saved.' }
+            $grantedScopes = @(($scopeHeader[0] -replace '^X-OAuth-Scopes:\s*', '') -split ',' |
+                ForEach-Object { $_.Trim() } | Where-Object { $_ })
+            $missingScopes = @($requiredScopes | Where-Object {
+                $_ -notin $grantedScopes -and
+                -not ($_ -eq 'read:packages' -and 'write:packages' -in $grantedScopes)
+            })
+            if ($missingScopes.Count -ne 0) {
+                throw ('Required OAuth scopes were not granted: ' + ($missingScopes -join ', ') + '. The new credential was not saved.')
+            }
             $protectedToken = ConvertTo-SecureString -String $loginToken -AsPlainText -Force |
                 ConvertFrom-SecureString
             Set-Content -LiteralPath $tokenFile -Value $protectedToken -Encoding utf8 -NoNewline
+            Write-Output ('Verified project OAuth scopes: ' + ($grantedScopes -join ', '))
         } finally {
             # This is a known, checkout-owned file, never a shared CLI config.
             if (Test-Path -LiteralPath $loginHostsFile) {
