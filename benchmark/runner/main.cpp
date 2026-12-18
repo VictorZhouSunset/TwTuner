@@ -3,12 +3,21 @@
 #include <algorithm>
 #include <charconv>
 #include <chrono>
+#include <cstdio>
 #include <iostream>
 #include <stdexcept>
 #include <string_view>
 #include <vector>
 
 namespace {
+int finish_output() {
+    if (!std::cout.flush() || std::ferror(stdout)) {
+        std::cerr << "twtuner_runner: failed to write stdout\n";
+        return 1;
+    }
+    return 0;
+}
+
 std::uint32_t positive_integer(std::string_view text) {
     std::uint32_t value{};
     const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
@@ -29,11 +38,11 @@ int main(int argc, char** argv) {
     try {
         if (argc == 2 && std::string_view(argv[1]) == "--version") {
             std::cout << "twtuner_runner 0.1.0 (scaffold-v1)\n";
-            return 0;
+            return finish_output();
         }
         if (argc == 2 && std::string_view(argv[1]) == "--list-algorithms") {
             std::cout << "[{\"id\":\"null-fixture\",\"kind\":\"harness-fixture\"}]\n";
-            return 0;
+            return finish_output();
         }
         if (argc < 2 || std::string_view(argv[1]) != "--smoke") {
             throw std::invalid_argument("use --version, --list-algorithms, or --smoke [--sample-count N] [--block-size N] [--sample-rate N]");
@@ -76,7 +85,7 @@ int main(int argc, char** argv) {
                           << ",\"processing_ns\":" << elapsed << "}\n";
             }
         }
-        return 0;
+        return finish_output();
     } catch (const std::exception& error) {
         std::cerr << "twtuner_runner: " << error.what() << '\n';
         return 2;
